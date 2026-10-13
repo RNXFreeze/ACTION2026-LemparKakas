@@ -1,0 +1,7 @@
+Data/
+*.zip
+*.pth
+outputs/
+output/
+__pycache__/
+.ipynb_checkpoints/

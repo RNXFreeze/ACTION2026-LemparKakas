@@ -1,0 +1,92 @@
+{
+  "team": "LemparKakas",
+  "best_candidate": "S3",
+  "cv_final_nonx": 0.92437,
+  "cv_per_fold": [
+    0.90142,
+    0.93019,
+    0.9021,
+    0.93541,
+    0.93278
+  ],
+  "nested_threshold_cv": 0.90839,
+  "cv_per_topic": {
+    "Infrastruktur": 0.86676,
+    "Kesehatan": 0.98254,
+    "Administrasi_Perizinan": 0.89304,
+    "Lingkungan_Kebersihan": 0.92054,
+    "Ketertiban_Umum": 0.94761,
+    "Transportasi_LaluLintas": 0.91676,
+    "Sosial_Bantuan": 0.96591,
+    "Keamanan_Kriminalitas": 0.89633,
+    "Pendidikan": 0.92983
+  },
+  "thresholds": {
+    "Infrastruktur": 0.36,
+    "Kesehatan": 0.34,
+    "Administrasi_Perizinan": 0.16,
+    "Lingkungan_Kebersihan": 0.23,
+    "Ketertiban_Umum": 0.3,
+    "Transportasi_LaluLintas": 0.5,
+    "Sosial_Bantuan": 0.31,
+    "Keamanan_Kriminalitas": 0.58,
+    "Pendidikan": 0.32
+  },
+  "blend_weights": {
+    "tfidf": 0.2,
+    "indobertweet-base-uncased": 0.4,
+    "indobert-base-p1": 0.3999999999999999
+  },
+  "candidates": {
+    "S1": {
+      "cv": 0.91983,
+      "nested_threshold_cv": 0.89814,
+      "members": [
+        "tfidf",
+        "indobertweet-base-uncased_s42"
+      ],
+      "weights": [
+        0.15,
+        0.85
+      ]
+    },
+    "S2": {
+      "cv": 0.92047,
+      "nested_threshold_cv": 0.90599,
+      "members": [
+        "tfidf",
+        "indobertweet-base-uncased"
+      ],
+      "weights": [
+        0.15,
+        0.85
+      ]
+    },
+    "S3": {
+      "cv": 0.92437,
+      "nested_threshold_cv": 0.90839,
+      "members": [
+        "tfidf",
+        "indobertweet-base-uncased",
+        "indobert-base-p1"
+      ],
+      "weights": [
+        0.2,
+        0.4,
+        0.4
+      ]
+    }
+  },
+  "transformer_runs": [
+    "indolem/indobertweet-base-uncased (seed 42)",
+    "indolem/indobertweet-base-uncased (seed 7)",
+    "indolem/indobertweet-base-uncased (seed 2026)",
+    "indobenchmark/indobert-base-p1 (seed 42)"
+  ],
+  "recipe": "Submission1",
+  "max_len": 256,
+  "epochs": 3,
+  "lr": 3e-05,
+  "llrd": 1.0,
+  "label_smoothing": 0.05
+}

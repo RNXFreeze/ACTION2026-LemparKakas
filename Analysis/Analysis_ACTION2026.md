@@ -20,6 +20,7 @@
 | Blend + **LR stacker versi awal** (fitur 9 label) | 0.8958 ❌ | Terukur (run Colab). **Turun 0,026**, lihat E13 |
 | Blend + post-context **versi baru** (kandidat A/B) | ⏳ | Disimpan di folder `Abu-Abu/`, belum dipakai (keputusan tim) |
 | **Submission1**: notebook utama tanpa abu-abu (IndoBERTweet 0.9179 + TF-IDF, bobot 0.85/0.15) | **0.9193** | **LB publik 0.91875 · rank 6** (12 Okt). Selisih CV–LB hanya **−0,0006** |
+| **Submission2 (S3)**: TF-IDF + IndoBERTweet 3 seed + IndoBERT-base-p1 (bobot 0.2/0.4/0.4) | **0.92437** | **LB publik 0.92482 · rank 10** (13 Okt, leaderboard ikut naik). Selisih CV–LB **+0,0005** |
 
 **Leaderboard publik setelah Submission1 (12 Okt):**
 
@@ -32,6 +33,21 @@
 | 5 | coba | 0.92337 | +0.0046 |
 | **6** | **Lempar Kakas** | **0.91875** | – |
 | 7 | GDR Bantargebang | 0.91334 | −0.0054 |
+
+**Leaderboard publik setelah Submission2 (13 Okt, 20:57):**
+
+| Rank | Tim | Skor | Selisih dari kita |
+|---|---|---|---|
+| 1 | Sistemhitam | 0.93278 | +0.0080 |
+| 2 | Duar | 0.92872 | +0.0039 |
+| 3 | SIRI LARPER | 0.92872 | +0.0039 |
+| 4 | jangan makan mie sama teh ding | 0.92792 | +0.0031 |
+| 5 | SAGARAS | 0.92784 | +0.0030 |
+| 6 | kapan ngerjain skripsi kalo gi | 0.92638 | +0.0016 |
+| 7 | Jika Ada Dana Kami Berangkat | 0.92607 | +0.0013 |
+| 8 | CH kampusku samping padel T_T | 0.92570 | +0.0009 |
+| 9 | Terserah Kakak | 0.92506 | +0.0002 |
+| **10** | **Lempar Kakas** | **0.92482** | – |
 
 **Kesimpulan dari run Colab:**
 1. **IndoBERTweet adalah model utama**: CV 0.9214 vs TF-IDF 0.8409 (+0,08). Topik yang paling terbantu justru yang tadinya terlemah: Transportasi +0,158, Administrasi +0,154, Keamanan +0,084.
@@ -186,9 +202,11 @@ Dari analisis level-postingan pada OOF TF-IDF, **38 dari 105 postingan** memilik
 
 ## 5. Keselarasan CV vs Leaderboard & Kepatuhan Aturan
 
-- **CV jujur dan terbukti selaras dengan LB:** fold dibagi per postingan, sehingga skor CV mengukur performa pada **postingan baru** seperti di test. Submission1: **CV 0.91934 vs LB publik 0.91875 (selisih −0,0006)**. Ini bukti kuat untuk Aturan 4 (kesesuaian skor lokal vs leaderboard) dan alasan kita boleh **mengambil keputusan berdasarkan CV**, bukan LB. Std antar fold tetap ± 0,03 (tiap fold hanya ± 20 postingan), jadi laporkan CV beserta std-nya.
+- **CV jujur dan terbukti selaras dengan LB (2 kali):** fold dibagi per postingan, sehingga skor CV mengukur performa pada **postingan baru** seperti di test. Submission1: **CV 0.91934 vs LB 0.91875 (−0,0006)**; Submission2: **CV 0.92437 vs LB 0.92482 (+0,0005)**. Ini bukti kuat untuk Aturan 4 (kesesuaian skor lokal vs leaderboard) dan alasan kita boleh **mengambil keputusan berdasarkan CV**, bukan LB. Std antar fold tetap ± 0,03 (tiap fold hanya ± 20 postingan), jadi laporkan CV beserta std-nya.
 - **Tidak ada data eksternal.** Kosakata Caesar decoder **hanya dari train** (opsi memakai teks test sudah dihapus dari notebook). Hasil ablation (E11): skor CV identik dan hanya 0,62% token test yang ter-decode berbeda. Vectorizer TF-IDF di-fit hanya pada fold train. Kamus slang ditulis manual di kode.
 - **Post-context: dihapus dari notebook untuk percobaan pertama (keputusan tim 12 Okt).** Teks test **hanya** dipakai untuk inferensi model. Kosakata Caesar decoder dikunci dari train saja. Penjelasan & data eksperimen post-context tetap ada di dokumen ini (§2.3, §8) sebagai bahan diskusi bila nanti ingin dicoba setelah konfirmasi panitia.
+- **Kamus slang & kamus bahasa daerah** ditulis manual di kode (aturan normalisasi, bukan dataset). Kamus daerah hanya berisi kata yang **muncul di data train** (E22).
+- **Model pre-trained** (IndoBERTweet, IndoBERT-base/large-p1, XLM-RoBERTa-base) diizinkan eksplisit oleh Aturan 3.5 ("fine-tuning Pre-trained Language Models seperti IndoBERT, RoBERTa, dsb."). Yang dipakai hanya bobot publiknya dari HuggingFace, bukan data pre-training-nya. Nama & sumber model dicantumkan di laporan.
 - **Tidak ada LLM labeling, hand-labeling, atau LB probing.**
 - **Reproducible:** seed tetap, fold deterministik, dan semua artefak (`.joblib`, `.pth`, threshold, OOF) tersimpan di `output_dir`.
 - **Run-All:** notebook mencetak log per epoch, skor per fold, skor OOF per model/tahap, dan validasi format submission.
@@ -219,52 +237,67 @@ Dari analisis level-postingan pada OOF TF-IDF, **38 dari 105 postingan** memilik
 | E15 | 12 Okt | **Keputusan tim: mode aman** (`use_post_context = False`, `caesar_vocab_use_test = False`). Notebook di-rename ke `ACTION2026_DataMining_LemparKakas_*`; path Colab = gdown → `/content/dataset`, output `/content/output` + zip otomatis | Diverifikasi (smoke test pandas 2 & 3, 0 error). Ekspektasi CV ≈ 0.922 (blend E12, tanpa post-context) | Siap di-run ulang di Colab |
 | E16 | 12 Okt | Notebook dirapikan mengikuti gaya template Gemastik (section 1–10, komentar hanya header blok, README singkat). **Kode post-context dan opsi kosakata test dihapus total** → percobaan pertama 100% tanpa wilayah abu-abu: test hanya untuk inferensi | Smoke test pandas 2 & 3: 0 error | Siap di-run di Colab |
 | E17 | 12 Okt | **Submission1**: run Colab notebook utama (Restart & run all, L4, ± 35 menit). Kode 100% identik template aman | TF-IDF 0.8409 · IndoBERTweet **0.9179** · blend (TF-IDF 0.15) **0.9193** · per fold 0.859 / 0.926 / 0.905 / 0.942 / 0.931 (std 0.029) · test tanpa label 6,7% (train 12,1%) · **LB publik 0.91875 (rank 6)** | Aman disubmit. IndoBERTweet sedikit di bawah E12 (0.9214) → variasi antar-run ± 0,003, jadi multi-seed layak dicoba |
-| E18 | 13 Okt | (rencana) Multi-seed IndoBERTweet, lihat §7 P1 | | |
+| E18 | 13 Okt | **Notebook v3** (P0 resume tidak dipakai, keputusan tim): **P1** IndoBERTweet 3 seed (42/7/2026) dirata-rata · **P2** IndoBERT-base-p1 seed 42 · **P3** switch `recipe_p3` (2 epoch, LR 2e-5, LLRD 0,9; default mati) · **P4** threshold = argmax rata-rata Macro-F1 per fold + metrik *nested-threshold CV* · 3 kandidat ensemble (S1/S2/S3) + file submisi masing-masing · 2 zip (light tanpa `.pth`, full) | Smoke test (BERT mini, jalur LLRD aktif) di pandas 3.0 & 2.3: 0 error, eksekusi berurutan 1–23, hasil identik | Siap di-run di Colab (± 2 jam 15 menit, L4) |
+| E19 | 13 Okt | **Submission2**: run Colab notebook v3 (L4, recipe Submission1, ± 2 jam 15 menit). Kode 100% identik template, eksekusi 1–23, 0 error | Single model: IndoBERTweet s42 **0.9190**, s7 0.9156, s2026 0.9143, **IndoBERT-p1 0.9193** (terbaik tunggal); rata-rata 3 seed IndoBERTweet **0.9207** · Kandidat: **S1 0.91983** (nested 0.8981) · **S2 0.92047** (nested 0.9060) · **S3 0.92437** (nested 0.9084, std fold **0.0153**, bobot TF-IDF/IndoBERTweet/IndoBERT-p1 = 0.2/0.4/0.4) · **LB publik 0.92482 (rank 10)** | **Submit S3** (`submission_file.csv`). Gain vs Submission1: +0,0051 CV, std fold turun dari 0,029 ke 0,015 |
+| E20 | 13 Okt | Analisis lanjutan Submission2 | Per topik S3 vs Submission1: Transportasi **+0,029**, Ketertiban **+0,015**, Keamanan +0,008, Administrasi −0,006, Infrastruktur −0,002. Nested-threshold CV ± 0,016 di bawah CV (urutan S3 > S2 > S1 tetap sama; nested = batas bawah pesimis karena threshold dipilih dari ± 84 postingan saja). OOF S3 "tanpa label" 3,7% vs asli 12,1% → test 4,4% konsisten dengan OOF. Kesalahan tersisa: komentar bahasa daerah (Jawa: `dalan` = jalan; Sunda: `poek`, `saha`) dan komentar tidak relevan di postingan bertopik kuat | Ide berikutnya: kamus bahasa daerah (P7), seed tambahan IndoBERT-p1, resep P3 |
+| E21 | 13 Okt | **Eksperimen offline (CPU, tanpa training ulang)** pada OOF Submission2: variasi bobot blend, bobot per label, stacking | S3 (bobot dicari 0.2/0.4/0.4): CV **0.92437** / nested 0.9084 · rata-rata sama 5 run: CV 0.92406 / nested **0.9138** · TF-IDF 0.2 + IndoBERTweet 0.5 + IndoBERT-p1 0.3: CV **0.92433** / nested **0.9142** · tanpa TF-IDF: CV 0.92237 / nested 0.9077 · **bobot per label**: CV in-sample 0.9271 tetapi nested penuh **0.9020** (overfit) · **LR stacking** own-label 0.8957, all-label 0.9074 (lebih buruk) | Bobot per label & stacking **ditolak**. Bobot sederhana / lebih rata **setara di CV tetapi jauh lebih tahan di nested CV**, jadi pemilihan bobot berikutnya memakai kriteria robust (§7) |
+| E22 | 13 Okt | **Kamus bahasa daerah (T4)**: daftar kata Jawa & Sunda ditulis manual, lalu **hanya dipertahankan kata yang muncul ≥ 3× di train** (64 kata; `abdi` & `budak` dibuang karena ambigu di bahasa Indonesia) | Kata terbanyak: `teu` 167×, `kitu` 167×, `wae` 134×, `wong` 105×, `sing` 92×, `dalan` 50× · mengubah 5,7% komentar · **TF-IDF CV 0.8409 → 0.8417 (+0,0008)** | Dijadikan switch `regional_slang` (default mati agar resume-light tetap valid) |
+| E23 | 13 Okt | **Notebook v4**: T1 pemilihan bobot robust (grid 0.1, shortlist 30, skor = rata-rata CV & nested CV) + kandidat S3/S4/S5 · T2 `FacebookAI/xlm-roberta-base` · T3 `indobenchmark/indobert-large-p1` (LR 1.5e-5) · T4 switch `regional_slang` · T5 `epochs`/`lr` per run · resume-light (`RESUME_ZIP_ID`) + pengaman `cleaning_signature.txt` · `.gitignore` (Data, zip, pth) | Smoke test (model mini: BERT, IndoBERT-p1, XLM-R; override epochs & lr per run): **fresh** 0 error, eksekusi 1–23 · **resume** 25 fold dimuat dari cache, 0 dilatih ulang, skor identik · **pengaman cleaning** menolak resume saat `regional_slang = True` · hasil identik di pandas 3.0 & 2.3 · nama file cache Submission2 cocok dengan tag v4 | Siap di-run di Colab |
+| E24 | | **Submission3**: run Colab notebook v4 | CV S3 = … · S4 = … · S5 = … · nested = … · LB = … | |
 
 ---
 
-## 7. Rencana Percobaan Berikutnya (100% aman, belum diimplementasi)
+## 7. Rencana Pengembangan Tahap 3 (100% non-abu-abu, belum diimplementasi)
 
 ### 7.0 Posisi & target
-- Sekarang: **CV 0.9193 → LB 0.91875, rank 6.** Butuh **+0,005** untuk masuk 5 besar, **+0,009** untuk rank 2.
-- Karena CV dan LB terbukti selaras (selisih −0,0006), **semua keputusan diambil dari CV**. Aturan submit: **hanya kalau CV naik ≥ +0,002** dari CV terbaik sebelumnya.
-- **Batas aman (tidak berubah):** test hanya untuk inferensi. Tidak ada post-context, pseudo-label, kosakata dari test, data eksternal, LLM, atau memilih model berdasarkan LB.
+- Submission2: **CV 0.92437 → LB 0.92482, rank 10**. Butuh **+0,003** untuk masuk 5 besar, **+0,004** untuk rank 2–3, **+0,008** untuk rank 1.
+- CV terbukti selaras dengan LB dua kali (−0,0006 dan +0,0005). Keputusan tetap diambil dari **CV**, dan *nested-threshold CV* dipakai sebagai indikator ketahanan untuk LB **private** (70% data).
+- **Batas aman (tetap):** test hanya untuk inferensi. Tidak ada post-context, pseudo-label, kosakata dari test, data eksternal, LLM, atau memilih model dari LB.
 
-### 7.1 Insight dari Submission1 yang mendasari rencana
-| Temuan | Bukti | Implikasi |
+### 7.1 Status rencana tahap 2
+| ID | Status | Hasil |
 |---|---|---|
-| Hasil antar-run IndoBERTweet bervariasi ± 0,003 | E12 = 0.9214 vs E17 = 0.9179 (setting sama) | **Rata-rata beberapa seed** pasti menstabilkan, dan biasanya menaikkan skor |
-| Model cepat overfit | 3–4 dari 5 fold mencapai skor terbaik di epoch 1–2; val loss naik setelah epoch 2 | `epochs = 2`, lr lebih kecil, layer-wise LR decay |
-| TF-IDF hanya menyumbang sedikit | Blend 0.9193 vs IndoBERTweet 0.9179 (+0,0014) | Keragaman model berikutnya sebaiknya dari **Transformer lain** |
-| Topik terlemah | Infrastruktur 0.869 (precision 0,73), Transportasi 0.888, Keamanan 0.889 (precision 0,75), Administrasi 0.899 | FP di postingan multi-topik (sekolah roboh, kopdes): model terlalu ikut caption |
-| Masih ada token tak terbaca | Contoh FN: `orgrfqn`, `krwsn`, `jlan`, kalimat Sunda/Jawa | Perluasan kamus slang / ambang Caesar (gain kecil) |
+| P0 | Tidak dipakai (hanya tag unik per seed) | – |
+| P1 Multi-seed IndoBERTweet | ✅ Submission2 | Rata-rata 3 seed 0.9207 vs seed terbaik 0.9190; std fold turun drastis |
+| P2 Backbone kedua (IndoBERT-p1) | ✅ Submission2 | **Model tunggal terbaik (0.9193)**; blend +0,004 |
+| P4 Threshold rata-rata per fold | ✅ Submission2 | Dipakai |
+| P3 Resep 2 epoch / LLRD | Siap (switch), belum dijalankan | – |
+| P5–P7 | Belum | – |
 
-### 7.2 Daftar percobaan (urut prioritas)
+### 7.2 Pelajaran dari eksperimen offline (E21)
+1. **Menambah backbone berbeda jauh lebih berguna daripada menambah seed.** IndoBERT-p1 memberi +0,004, sedangkan 3 seed hanya +0,0006 di level blend (walau menstabilkan fold).
+2. **Jangan menambah parameter ensemble.** Bobot per label dan stacking terbukti overfit (nested turun ke 0,902 / 0,896).
+3. **Bobot sederhana lebih tahan.** Bobot hasil pencarian (0.2/0.4/0.4) dan bobot yang lebih rata (mis. 0.2/0.5/0.3 atau rata-rata semua run) **setara di CV** (selisih ≤ 0,0005), tetapi **nested CV-nya 0,005 lebih tinggi**. Untuk LB private, pilih bobot yang tahan.
+4. TF-IDF tetap berguna (tanpa TF-IDF: −0,002 CV).
 
-| ID | Percobaan | Perubahan | Estimasi gain CV | Biaya (L4) | Risiko |
+### 7.3 Daftar pengembangan (urut prioritas)
+
+| ID | Pengembangan | Detail | Estimasi gain | Biaya (L4) | Retrain model lama? |
 |---|---|---|---|---|---|
-| **P0** | **Infrastruktur eksperimen** (wajib dulu) | (a) Tag model unik per seed/konfigurasi, mis. `indobertweet-base-uncased_s42`, supaya beberapa run dari model yang sama bisa di-blend. (b) Mode *resume* dari artefak Submission1: unzip `ACTION2026_DataMining_LemparKakas_output.zip` ke `/content/output` lalu `resume = True`, sehingga TF-IDF + IndoBERTweet seed 42 tidak perlu dilatih ulang | – (hemat ± 35 menit per eksperimen) | 0 | Tidak ada |
-| **P1** | **Multi-seed IndoBERTweet** | +2 seed (mis. 7 dan 2026), dirata-rata dengan seed 42 sebelum blend | **+0,003 – 0,008** | ± 32 menit/seed | Sangat rendah |
-| **P2** | **Backbone kedua** | `indobenchmark/indobert-base-p1` (pre-training Indo4B formal, tokenizer berbeda → keragaman). Cadangan: `FacebookAI/xlm-roberta-base` (multibahasa, tahan noise) | **+0,003 – 0,010** | ± 35 menit | Rendah |
-| **P3** | **Resep training lebih stabil** | `epochs = 2`, `lr = 2e-5`, layer-wise LR decay 0,9. Opsi: epoch tetap untuk semua fold (tanpa pilih epoch terbaik per fold) agar CV lebih jujur | +0,001 – 0,004 | ± 21 menit | Rendah |
-| **P4** | **Threshold lebih robust** (tanpa GPU) | Pilih threshold yang memaksimalkan **rata-rata Macro-F1 per fold**, bukan F1 OOF gabungan. Opsional: bobot blend per label | ± 0,001 – 0,003 (terutama stabilitas private LB) | ± 1 menit | Rendah |
-| **P5** | **Caption dropout** | Saat training, 15–20% sampel dilatih tanpa caption agar model lebih memperhatikan isi komentar (target: FP Infrastruktur/Keamanan) | −0,003 s/d +0,006 (belum pasti) | ± 32 menit | Sedang |
-| **P6** | **Model besar** | `indobenchmark/indobert-large-p1` (batch 8 × accum 4) | +0,003 – 0,010 | ± 90–100 menit | Sedang (overfit, waktu) |
-| **P7** | **Perluasan cleaning** | Tambah slang (`jlan`, `skit`, `rmh`, ...), turunkan sedikit ambang Caesar untuk kata ≥ 6 huruf; ablation via TF-IDF dulu (± 5 menit) | +0,000 – 0,002 | ± 5 menit + rerun model | Rendah |
+| **T1** | **Pemilihan bobot yang robust** | Kriteria pilih kandidat = rata-rata (CV + nested-threshold CV); tambah kandidat "bobot rata" (TF-IDF 0.2 + rata-rata semua run Transformer); grid bobot dibuat kasar (step 0.1) | CV ± 0, **nested +0,005** (stabilitas private LB) | ± 2 menit | Tidak |
+| **T2** | **Backbone ke-3: `FacebookAI/xlm-roberta-base`** | Pre-training CC-100 mencakup **bahasa Jawa & Sunda**, langsung menyasar sumber kesalahan tersisa (E20: `dalan`, `poek`, `saha`). Tokenizer SentencePiece → keragaman tinggi | +0,002 – 0,006 | ± 40 menit | Tidak |
+| **T3** | **`indobenchmark/indobert-large-p1`** (1 seed) | IndoBERT-p1 base adalah model tunggal terbaik; versi large biasanya lebih kuat. Batch 16 × accum 2, fp16 (L4 24 GB cukup) | +0,003 – 0,008 | ± 95–100 menit | Tidak |
+| **T4** | **Kamus bahasa daerah & slang (P7)** | Tambah entri Jawa/Sunda umum ke `SLANG` (mis. `dalan`→jalan, `ora`→tidak, `opo`→apa, `piye`→bagaimana, `wis`→sudah, `saha`→siapa, `teu`/`henteu`→tidak, `naon`→apa, `kumaha`→bagaimana, `poek`→gelap). Kamus ditulis manual (bukan data eksternal). Ablation cepat via TF-IDF dulu | +0,000 – 0,003 | 5 menit cek + retrain semua | **Ya** (input berubah) |
+| **T5** | **Resep per backbone** | IndoBERTweet `epochs = 2` (puncak di epoch 1–2), IndoBERT `epochs = 3–4` (masih naik di epoch 3). Butuh parameter epoch per run | +0,001 – 0,003 | Sama | Ya (untuk run yang diubah) |
+| **T6** | **Seed tambahan IndoBERT-p1** (2 seed) | Model tunggal terbaik, baru 1 seed | +0,001 – 0,003 | ± 65 menit | Tidak |
 
-### 7.3 Jadwal & strategi submisi (kuota 3/hari)
-| Hari | Submisi | Isi | Ekspektasi |
-|---|---|---|---|
-| 13 Okt | **S2** | P0 + **P1** (3 seed IndoBERTweet) + TF-IDF + P4 | CV ± 0.922 – 0.926 |
-| 13 Okt | **S3** | S2 + **P2** (indobert-base-p1) | CV ± 0.925 – 0.930 |
-| 13 Okt | S4 (opsional) | Konfigurasi terbaik + P3 | Tergantung hasil S2/S3 |
-| 14 Okt dst. | – | P5 / P6 / P7 bila masih ada ruang naik | – |
-| Akhir lomba | **2 submisi final** | (a) CV tertinggi, (b) ensemble paling stabil (multi-seed + multi-backbone). Jangan memilih hanya dari LB publik (private = 70% data) | – |
+**Ditolak (dengan bukti):** bobot per label, stacking LR (E21), post-context / pseudo-label / kosakata test (abu-abu, §8).
 
-Catatan:
-- Angka gain di atas adalah **estimasi berbasis pengalaman**, bukan hasil terukur. Catat hasil asli di changelog (§6, mulai E18).
-- **Notebook final** untuk pengumpulan tetap harus **Restart & run all dari nol** (tanpa resume). Ensemble 3 seed + 2 backbone ≈ 2,5–3 jam di L4, masih aman untuk Colab.
-- Ukuran artefak bertambah (± 220 MB per fold per model). Pertimbangkan hanya menyimpan `.pth` konfigurasi final untuk zip pengumpulan.
+### 7.4 Strategi komputasi
+- **Tanpa resume**, setiap run notebook melatih ulang semua model. Konfigurasi T2 + T3 di atas 4 run lama ≈ **4,5 jam** di L4.
+- **Opsi hemat ("resume-light", mirip P0 tapi ringan):** upload isi `ACTION2026_DataMining_LemparKakas_output_light.zip` Submission2 (± 60 MB, berisi OOF/test `.npy` semua run) ke `/content/output` + `CFG.resume = True`. Run lama dilewati, **hanya model baru yang dilatih** (T2 + T3 ≈ 2,3 jam). Syarat: cleaning tidak berubah (jadi T4 tidak bisa digabung).
+- **Notebook final pengumpulan** tetap satu kali *Restart & run all* dari nol di akhir (log training lengkap). Bisa memakai GPU A100 agar ± 2× lebih cepat.
+- Keputusan pakai resume-light atau full retrain ada di tim.
+
+### 7.5 Jadwal usulan
+| Hari | Isi | Submisi |
+|---|---|---|
+| 14 Okt | T1 + T2 (XLM-R) + T3 (IndoBERT-large) | **Submission3**: kandidat terbaik menurut kriteria robust T1 |
+| 15 Okt | T4 (cek TF-IDF dulu) + T5, full retrain bila T4 terbukti membantu | Submission4 bila CV naik ≥ 0,002 |
+| 16 Okt dst. | T6 / sisa ide, mulai menulis Technical Report | – |
+| Akhir lomba | Run final bersih + pilih 2 submisi final: (a) CV tertinggi, (b) nested CV tertinggi | – |
+
+**Aturan submit:** CV naik ≥ +0,002, **atau** CV setara (± 0,001) dengan nested CV naik ≥ +0,003.
 
 ---
 
