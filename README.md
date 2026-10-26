@@ -87,12 +87,13 @@ Alasan pindah dari S6 ke S5/L1: lihat `Experiments/README.md` (E31–E34).
 - [ ] Upload paling lambat **Kamis siang**
 
 ## Lokasi backup (Google Drive, minta akses ke Hanif)
-| Folder | Isi |
-|---|---|
-| `ACTION2026_v5_backup/` (+ `pth/`, 40 file) | Run ulang v5 8 run (Submission5): zip light, CSV, bobot |
-| `ACTION2026_eksperimen_A/` | Resume 10 run (Submission7): zip light 10 run, hasil sel 9.5 & 9.7, `submission_L1.csv` |
-| `ACTION2026_eksperimen_B/` | Resume 8 run (Run 2): hasil sel 9.5 & 9.6 (ablasi) |
-| `ACTION2026_final_backup/` (+ `pth/`, 30 file) | Run final v6 (Submission8) |
+| Folder | Isi | Link |
+|---|---|---|
+| `ACTION2026_v5_backup/` (+ `pth/`, 40 file) | Run ulang v5 8 run (Submission5): zip light, CSV, bobot | [Link v5](https://drive.google.com/drive/folders/1jssbK4jc4C7H-748ohgvsc1yoynFPMSy?usp=sharing) |
+| `ACTION2026_Eksperimen_Run1_10run/` | Resume 10 run (Submission7): zip light 10 run, hasil sel 9.5 & 9.7, `submission_L1.csv` | [Link 10 run](https://drive.google.com/drive/folders/1kJn2Ystr4-rrfhzoCHd_Hddfwa59BTl8?usp=sharing) |
+| `ACTION2026_Eksperimen_Run2_8run/` | Resume 8 run (Run 2): hasil sel 9.5 & 9.6 (ablasi) | [Link 8 run](https://drive.google.com/drive/folders/1EWoFfCQncTba9F3bDyLocsxNAAysWkkw?usp=sharing) |
+| `ACTION2026_v6_backup/` (+ `pth/`, 30 file) | Run final v6 (Submission8) | [Link v6](https://drive.google.com/drive/folders/1DFZS0hSmfSlkyagRt8QbuseqxEqDjgD0?usp=sharing) |
+
 
 ## Berkas pengumpulan akhir
 - `submission_file.csv` (dari run final v6, bukan dari run lain)
