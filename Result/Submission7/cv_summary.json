@@ -1,0 +1,139 @@
+{
+  "team": "LemparKakas",
+  "best_candidate": "S6",
+  "cv_final_nonx": 0.93188,
+  "cv_per_fold": [
+    0.91261,
+    0.93904,
+    0.91419,
+    0.93921,
+    0.93599
+  ],
+  "nested_threshold_cv": 0.92446,
+  "robust_score": 0.92817,
+  "cv_per_topic": {
+    "Infrastruktur": 0.87942,
+    "Kesehatan": 0.98329,
+    "Administrasi_Perizinan": 0.91649,
+    "Lingkungan_Kebersihan": 0.92144,
+    "Ketertiban_Umum": 0.94942,
+    "Transportasi_LaluLintas": 0.92675,
+    "Sosial_Bantuan": 0.96674,
+    "Keamanan_Kriminalitas": 0.91058,
+    "Pendidikan": 0.93277
+  },
+  "thresholds": {
+    "Infrastruktur": 0.54,
+    "Kesehatan": 0.3,
+    "Administrasi_Perizinan": 0.22,
+    "Lingkungan_Kebersihan": 0.24,
+    "Ketertiban_Umum": 0.37,
+    "Transportasi_LaluLintas": 0.48,
+    "Sosial_Bantuan": 0.32,
+    "Keamanan_Kriminalitas": 0.6,
+    "Pendidikan": 0.39
+  },
+  "blend_weights": {
+    "tfidf": 0.2,
+    "indobertweet-base-uncased": 0.2,
+    "indobert-base-p1": 0.1,
+    "xlm-roberta-base": 0.2,
+    "indobert-large-p1": 0.1,
+    "xlm-roberta-large": 0.20000000000000007
+  },
+  "candidates": {
+    "S4": {
+      "cv": 0.93468,
+      "nested_threshold_cv": 0.93006,
+      "robust_score": 0.93237,
+      "members": [
+        "tfidf",
+        "indobertweet-base-uncased",
+        "indobert-base-p1",
+        "xlm-roberta-base",
+        "indobert-large-p1",
+        "xlm-roberta-large"
+      ],
+      "weights": [
+        0.2,
+        0.0,
+        0.1,
+        0.0,
+        0.3,
+        0.4
+      ]
+    },
+    "S5": {
+      "cv": 0.93333,
+      "nested_threshold_cv": 0.9274,
+      "robust_score": 0.93036,
+      "members": [
+        "tfidf",
+        "indobertweet-base-uncased_s42_e2_lr3e-05",
+        "indobert-base-p1_s42_e2_lr3e-05",
+        "indobert-base-p1_s7_e2_lr3e-05",
+        "xlm-roberta-base_s42_e2_lr3e-05",
+        "indobert-large-p1_s42_e2_lr1.5e-05",
+        "indobert-large-p1_s7_e2_lr1.5e-05",
+        "indobert-large-p1_s2026_e2_lr1.5e-05",
+        "xlm-roberta-large_s42_e2_lr1e-05",
+        "xlm-roberta-large_s7_e2_lr1e-05",
+        "xlm-roberta-large_s2026_e2_lr1e-05"
+      ],
+      "weights": [
+        0.2,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ]
+    },
+    "S6": {
+      "cv": 0.93188,
+      "nested_threshold_cv": 0.92446,
+      "robust_score": 0.92817,
+      "members": [
+        "tfidf",
+        "indobertweet-base-uncased",
+        "indobert-base-p1",
+        "xlm-roberta-base",
+        "indobert-large-p1",
+        "xlm-roberta-large"
+      ],
+      "weights": [
+        0.2,
+        0.2,
+        0.1,
+        0.2,
+        0.1,
+        0.2
+      ]
+    }
+  },
+  "transformer_runs": [
+    "indobertweet-base-uncased_s42_e2_lr3e-05",
+    "indobert-base-p1_s42_e2_lr3e-05",
+    "indobert-base-p1_s7_e2_lr3e-05",
+    "xlm-roberta-base_s42_e2_lr3e-05",
+    "indobert-large-p1_s42_e2_lr1.5e-05",
+    "indobert-large-p1_s7_e2_lr1.5e-05",
+    "indobert-large-p1_s2026_e2_lr1.5e-05",
+    "xlm-roberta-large_s42_e2_lr1e-05",
+    "xlm-roberta-large_s7_e2_lr1e-05",
+    "xlm-roberta-large_s2026_e2_lr1e-05"
+  ],
+  "epoch_policy": "last",
+  "blend_tie": 0.003,
+  "regional_slang": true,
+  "cleaning_signature": "6d55df163b53905ea690f08d81608bc5",
+  "max_len": 256,
+  "epochs": 2,
+  "lr": 3e-05,
+  "label_smoothing": 0.05
+}
