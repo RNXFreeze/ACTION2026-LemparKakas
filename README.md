@@ -2,68 +2,99 @@
 
 **Tim:** Muhammad Raihan Nazhim Oktana (13523021) · Hanif Kalyana Aditya (13523041) · Ferdin Arsenarendra Purtadi (13523117)
 
+**Deadline penyisihan: Kamis, 29 Oktober 2026, 23.59 WIB.** Status terkini dan pembagian tugas ada di bagian [Status & To-Do](#status--to-do-per-26-okt-malam).
+
 | Path | Isi |
 |---|---|
-| `Spesifikasi/Spesifikasi_Lomba_ACTION2026.md` | Ringkasan lengkap aturan, metric, format submisi, berkas akhir, kriteria nilai, leaderboard snapshot |
-| `EDA/EDA_ACTION2026.md` + `EDA/figures/` | Temuan EDA, rancangan cleaning (urutan & alasannya), gambar siap pakai untuk Technical Report |
-| `Analysis/Analysis_ACTION2026.md` | Alasan pemilihan model, hasil training/CV, analisis kesalahan, **changelog eksperimen**, rencana percobaan (§7), penjelasan wilayah abu-abu (§8) |
-| `ACTION2026_DataMining_LemparKakas_Colab.ipynb` | **Notebook utama v5 (Google Colab)**: TF-IDF + IndoBERTweet + IndoBERT-p1 (2 seed) + XLM-R-base + **IndoBERT-large (3 seed)** + **XLM-R-large**, 2 epoch (epoch terakhir), kamus bahasa daerah, bobot blend S6 (paling rata di antara yang hampir seri). Data via gdown → `/content/dataset`, output → `/content/output` |
-| `ACTION2026_DataMining_LemparKakas_Local.ipynb` | Versi lokal (path `Data/` → `outputs/`, batch 8). Kode identik, hanya beda load data, path & batch. Model large (IndoBERT-large, XLM-R-large) **tidak muat** di GPU 6 GB: hapus run itu bila dijalankan lokal |
-| `Result/Submission1/` – `Result/Submission3/` | Notebook ter-run + CV + submission tiap submisi (v2, v3, v4) |
-| `Abu-Abu/` | **Ide post-context yang disimpan** (notebook varian berbasis v2 + rencana, kriteria, template pertanyaan ke panitia). Belum dipakai |
-| `Data/` | `train.csv`, `test.csv`, `sample_submission.csv`, `data.zip`. **Tidak di-commit** (`.gitignore`, Aturan 2.3) |
+| `Spesifikasi/Spesifikasi_Lomba_ACTION2026.md` | Ringkasan aturan, metric, format submisi, berkas akhir, kriteria nilai |
+| `Spesifikasi/QnA_Panitia.md` | **Jawaban resmi panitia** (data eksternal, batas zip 100 MB, post-context boleh, pseudo-label dilarang, dll.). Baca ini sebelum mencoba ide baru |
+| `EDA/EDA_ACTION2026.md` + `EDA/figures/` | Temuan EDA, rancangan cleaning, gambar untuk Technical Report |
+| `Analysis/Analysis_ACTION2026.md` | Alasan pemilihan model, hasil, analisis kesalahan, **changelog eksperimen E0–E37** |
+| `Experiments/README.md` + `Experiments/cells/` | Eksperimen 26 Okt (post-context, ablasi, kandidat bobot tetap, refit, ASL): sel kode siap tempel + hasil + keputusan |
+| `ACTION2026_DataMining_LemparKakas_Colab.ipynb` | **Notebook utama v6 (FINAL, Google Colab)**: TF-IDF + IndoBERT-large-p1 (3 seed) + XLM-R-large (3 seed), bobot rata (S5), 2 epoch (epoch terakhir), kamus bahasa daerah, backup otomatis ke Google Drive |
+| `ACTION2026_DataMining_LemparKakas_Local.ipynb` | Versi lokal lama (v5). Model large **tidak muat** di GPU 6 GB |
+| `Result/SubmissionN/` | Notebook ter-run + CV + file submisi tiap submisi (lihat tabel penomoran di bawah) |
+| `Abu-Abu/` | Ide wilayah abu-abu. `cell_9_8_pseudo_label.py` = **DILARANG panitia, tidak pernah dijalankan** |
+| `Data/` | `train.csv`, `test.csv`, `sample_submission.csv`. **Tidak di-commit** |
 
-## Struktur notebook (gaya template Gemastik)
-`1. Import Library` → `2. Load Datasets` → `3. Configurations` → `4. EDA` → `5. Data Cleaning` → `6. K-Fold` → `7. Training Loop` (TF-IDF + Transformer multi-seed/multi-backbone) → `8. Evaluation & Confusion Matrix` (kandidat S4/S5/S6 + threshold) → `9. Inference` → `10. Submission` (+ save artifacts & zip)
+## Penomoran folder `Result/` vs entri Kaggle
+Nomor folder = nomor entri Kaggle **pertama** yang memakai output run tersebut.
 
-**Tanpa wilayah abu-abu:** data test hanya dipakai untuk inferensi. Tidak ada post-context / agregasi prediksi test, dan kosakata Caesar decoder hanya dari train.
+| Entri Kaggle | File yang disubmit | LB public | Folder |
+|---|---|---|---|
+| 1 | submission_file.csv | 0.91875 | `Result/Submission1/` |
+| 2 | submission_file.csv | 0.92482 | `Result/Submission2/` |
+| 3, 4 | S4 (submission_file), S5 – notebook v4 | 0.92732, 0.92502 | `Result/Submission3/` |
+| 5, 6 | S6, S4 – notebook v5 (run ulang 26 Okt, 8 run) | 0.92835, 0.92854 | `Result/Submission5/` |
+| 7 | L1 – resume 10 run (eksperimen) | **0.93074** | `Result/Submission7/` |
+| 8 | submission_file.csv – notebook v6 final | (menunggu) | `Result/Submission8/` (setelah run final) |
+
+## Struktur notebook
+`0. Mount Google Drive` → `1. Import Library` → `2. Load Datasets` → `3. Configurations` → `4. EDA` → `5. Data Cleaning` → `6. K-Fold` → `7. Training Loop` (TF-IDF + Transformer multi-seed) → `8. Evaluation & Confusion Matrix` (kandidat S4/S5/S6 + threshold) → `9. Inference` → `10. Submission` (+ save artifacts & zip, `10.3` backup ke Drive, `10.4` salin `.pth` ke Drive)
+
+**Tanpa wilayah abu-abu:** data test hanya dipakai untuk inferensi. Tidak ada post-context, tidak ada pseudo-label, kosakata Caesar decoder hanya dari train.
 
 ## Cara run (Colab)
-v5 memakai resep & kamus baru, jadi **wajib mode Full**: biarkan `RESUME_ZIP_ID = ""` (zip Submission2/3 akan ditolak oleh pengaman `cleaning_signature.txt`).
+1. Runtime **A100 + High-RAM** (bukan T4: XLM-R-large tidak muat).
+2. Jalankan sel `0. Mount Google Drive` sendiri dulu dan izinkan aksesnya (supaya Run all tidak tertahan popup).
+3. Pastikan `RESUME_ZIP_ID = ""` (sel 2), lalu **Run all**.
+4. Cek output sel 3: harus tertulis `Final Candidate : S5` dan **6 baris `Run :`**.
+5. Hasil otomatis tersalin ke Drive `MyDrive/ACTION2026_final_backup/` (zip light, semua CSV/JSON) dan bobot ke `.../pth/` (30 file). Setelah selesai, **download notebook (.ipynb) dan bekukan** (jangan diedit/dijalankan ulang).
 
 | Konfigurasi | Waktu (A100) | Waktu (L4) |
 |---|---|---|
-| **Default** (8 run, lihat sel 3) | ± 2 jam 40 menit | ± 5,5 jam |
-| Hemat: hapus baris `xlm-roberta-large` dan IndoBERT-large seed `2026` | ± 1 jam 50 menit | ± 4 jam |
+| v6 final (6 run large) | ± 2 jam 35 menit | ± 5 jam 20 menit |
 
-Lalu **Runtime > Restart and run all**, dan download **sebelum runtime mati**:
-- `/content/ACTION2026_DataMining_LemparKakas_output_light.zip` (tanpa `.pth`): semua `submission_*.csv`, CV, OOF. Bisa dipakai sebagai `RESUME_ZIP_ID` untuk run v5 berikutnya (misalnya menambah seed).
-- Zip full (dengan `.pth`, ± 20 GB) hanya dibuat bila `save_full_zip = True`. Pakai **hanya untuk run final** pengumpulan.
-
-Catat tabel kandidat (sel 8.1) dan LB ke `Analysis/Analysis_ACTION2026.md` §6.
+**Resume:** isi `RESUME_ZIP_ID` dengan ID Google Drive `output_light.zip` dari run dengan **cleaning yang sama** (signature `6d55df163b53905ea690f08d81608bc5`). Run yang file `.npy`-nya sudah ada akan dilewati. Zip Submission2/3 akan ditolak oleh pengaman `cleaning_signature.txt` (itu disengaja).
 
 ## Kandidat ensemble (otomatis di sel 8.1)
 | Kandidat | Isi | Bobot |
 |---|---|---|
-| S4 | TF-IDF + semua backbone | Aturan v4 (shortlist 30 CV terbaik → robust score tertinggi). Pembanding saja |
-| S5 | TF-IDF + semua run Transformer | Rata: TF-IDF 0.2, sisanya dibagi rata per run |
-| **S6** (final) | TF-IDF + semua backbone | **Paling rata** (entropi maksimum) di antara kombinasi grid 0.1 yang CV-nya ≤ 0,003 di bawah CV terbaik |
+| S4 | TF-IDF + semua backbone | Pencarian bobot (aturan v4). Pembanding saja, nested-nya optimis |
+| **S5** (final) | TF-IDF + semua run Transformer | **TF-IDF 0.2, sisanya rata per run. Tanpa pencarian bobot** → nested CV = estimasi jujur. Dengan 6 run large, S5 = kandidat "L1" |
+| S6 | TF-IDF + semua backbone | Paling rata di antara kombinasi yang CV-nya ≤ 0,003 dari terbaik. Bobotnya berubah antar-run |
 
-`submission_file.csv` = **S6** (`CFG.final_candidate`). Alasan: uji nested penuh (Analysis E26) menunjukkan aturan ini paling jujur (0.92356) dibanding aturan v4 (0.91530).
+Alasan pindah dari S6 ke S5/L1: lihat `Experiments/README.md` (E31–E34).
 
-> **Catatan membaca CV v5:** v5 selalu memakai epoch terakhir (tidak memilih epoch terbaik dari data validasi), jadi CV-nya lebih jujur dan **lebih rendah** dari CV v4. Bandingkan lewat nested-threshold CV dan LB.
+## Riwayat hasil (Mean Column-wise Macro F1, OOF non-X)
+| Run | Notebook | Final | Nested | LB | Catatan |
+|---|---|---|---|---|---|
+| E17 / Submission1 (12 Okt) | v2 | 0.9193 | – | 0.91875 | TF-IDF + IndoBERTweet |
+| E19 / Submission2 (13 Okt) | v3 | 0.92437 | 0.9084 | 0.92482 | + multi-seed IndoBERTweet, IndoBERT-p1 |
+| E24 / Submission3 (14 Okt) | v4 | S4 0.93129 | 0.92642 | 0.92732 (S5: 0.92502) | + XLM-R-base, IndoBERT-large. CV optimis (epoch dipilih dari validasi) |
+| E27 (± 15 Okt) | v5 | S6 0.93188 | 0.92179 | – | Run pertama v5; output tidak tersimpan, tidak pernah disubmit |
+| E29 / Submission5 (26 Okt) | v5 | S6 0.93137 | 0.92060 | 0.92835 (S4: 0.92854) | Run ulang v5, 8 run, A100 ± 2 jam 40 menit |
+| E32–E34 / Submission7 (26 Okt) | resume 10 run | L1 0.93476 | 0.92843 | **0.93074** | + XLM-R-large seed 7 & 2026; kandidat bobot tetap |
+| E36 / Submission8 | **v6 (final)** | … | … | … | Isi setelah run final |
 
-## Riwayat hasil training (Mean Column-wise Macro F1, OOF non-X)
-| Run | Notebook | TF-IDF | IndoBERTweet | Blend | Final | LB | Catatan |
-|---|---|---|---|---|---|---|---|
-| E12 (12 Okt, Colab L4, 31,8 menit) | Versi awal (**abu-abu**: kosakata Caesar train+test + LR stacker post-context 9-label) | 0.8409 | 0.9214 | 0.9219 | **0.8958** ❌ | – | Stacker post-context **menurunkan** skor; submission run ini sebaiknya tidak dipakai. Detail: Analysis E12–E14, `Abu-Abu/Rencana_Abu_Abu.md` |
-| E17 / Submission1 (12 Okt, Colab L4, ± 35 menit) | Notebook v2 (**tanpa abu-abu**) | 0.8409 | 0.9179 | 0.9193 (TF-IDF 0.15) | **0.9193** (std fold 0.029) | **0.91875** (rank 6) | Artefak: `Result/Submission1/`. Selisih CV–LB hanya −0,0006 |
-| E19 / Submission2 (13 Okt, Colab L4, ± 2 jam 15 menit) | Notebook v3 (P1 + P2 + P4) | 0.8409 | 0.9207 (rata-rata 3 seed) · IndoBERT-p1 0.9193 | S1 0.9198 · S2 0.9205 | **S3 0.92437** (std fold 0.015) | **0.92482** (rank 10) | Artefak: `Result/Submission2/`. Selisih CV–LB +0,0005 |
-| E24 / Submission3 (14 Okt, Colab A100, resume-light, ± 1 jam) | Notebook v4 (T1 + T2 + T3) | 0.8409 | 0.9207 (rata-rata 3 seed) · IndoBERT-p1 0.9193 · XLM-R 0.9143 · **IndoBERT-large 0.9278** | S3 0.92433 · S5 0.92771 (LB 0.92502) | **S4 0.93129** (std fold 0.014, nested 0.92642) | **0.92732** (rank 8) | Artefak: `Result/Submission3/`. Bobot S4: TF-IDF 0.2 / IndoBERTweet 0 / IndoBERT-p1 0.2 / XLM-R 0.3 / IndoBERT-large 0.3. `submission_S1/S2.csv` di folder ini adalah sisa dari zip resume Submission2 (abaikan). Selisih CV–LB **−0,0040** |
-| E27 / Submission4 | Notebook v5 (U1–U7, mode Full) | … | … | … | … | … | Isi setelah run Colab. CV v5 lebih jujur (epoch terakhir), bandingkan lewat nested & LB |
+## Status & To-Do (per 26 Okt malam)
+**Selesai:** konfigurasi final ditetapkan (L1, notebook v6); post-context diuji & ditolak; ablasi backbone & cleaning; jawaban QnA panitia dikumpulkan.
 
-## Parameter yang sering diubah
-| Parameter | Default | Keterangan |
-|---|---|---|
-| `RESUME_ZIP_ID` (sel 2, Colab) | `""` | ID Google Drive file `output_light.zip` **v5** dari run sebelumnya, untuk melewati model yang sudah dilatih |
-| `regional_slang` (sel 3) | `True` | Kamus bahasa Jawa/Sunda (64 kata yang muncul ≥ 3× di train). Mengubah teks input (wajib mode Full bila diganti) |
-| `save_full_zip` (sel 3) | `False` | `True` = buat zip lengkap dengan `.pth` (± 20 GB). Hanya untuk run final |
-| `CFG.transformer_runs` | 8 run (lihat sel 3) | Daftar `{"model", "seed"}`, opsional `"epochs"` / `"lr"` per run. Model sama dengan seed berbeda otomatis dirata-rata |
-| `CFG.blend_tie` | `0.003` | Toleransi "hampir seri" untuk bobot S6 |
-| `CFG.final_candidate` | `"S6"` | Kandidat yang ditulis ke `submission_file.csv` |
-| `CFG.resume` | `True` | Fold yang file `.npy`-nya sudah ada di `output_dir` dilewati. Runtime baru = `output_dir` kosong = full run |
+**Sedang berjalan / menunggu:**
+- [ ] Run final v6 (Colab A100, mulai 26 Okt malam) → download notebook ter-run ke `Result/Submission8/`
+- [ ] Eksperimen refit 100% train (`cell_9_9`) dan Asymmetric Loss (`cell_9_10`) di notebook resume 10 run → keputusan Selasa pagi (aturan di `Experiments/README.md`)
+
+**Jadwal submit Kaggle (3/hari, reset 07.00 WIB):**
+- Selasa: `submission_file.csv` run final v6, `submission_FULL50.csv`, lalu `submission_ASL_replace.csv` (bila ASL lolos aturan CV) atau `submission_FULL100.csv`
+- Rabu: hasil run final ulang (bila refit/ASL dipakai) + maksimal 1 eksperimen yang CV-nya jelas naik
+- Kamis: simpan 1–2 slot untuk verifikasi `submission_file.csv` yang benar-benar dikumpulkan
+- Checkbox **Select** di Kaggle: sementara `submission_L1.csv`; pindahkan ke submisi run final
+
+**Laporan & berkas (Selasa–Rabu):**
+- [ ] Technical Report (≤ 15 halaman **termasuk** sampul, pustaka, lampiran; template resmi; Bahasa Indonesia baku). Bab Analisis Hasil memakai tabel di `Experiments/README.md` dan `Analysis/Analysis_ACTION2026.md`
+- [ ] Surat orisinalitas bermeterai + Turnitin
+- [ ] Zip `ACTION2026_DataMining_LemparKakas.zip` (≤ 100 MB): notebook final yang di-rename `ACTION2026_DataMining_LemparKakas.ipynb` + isi zip light run final (± 75 MB) + README run ulang (`.md`) berisi tautan folder Drive bobot `.pth`
+- [ ] Upload paling lambat **Kamis siang**
+
+## Lokasi backup (Google Drive, minta akses ke Hanif)
+| Folder | Isi |
+|---|---|
+| `ACTION2026_v5_backup/` (+ `pth/`, 40 file) | Run ulang v5 8 run (Submission5): zip light, CSV, bobot |
+| `ACTION2026_eksperimen_A/` | Resume 10 run (Submission7): zip light 10 run, hasil sel 9.5 & 9.7, `submission_L1.csv` |
+| `ACTION2026_eksperimen_B/` | Resume 8 run (Run 2): hasil sel 9.5 & 9.6 (ablasi) |
+| `ACTION2026_final_backup/` (+ `pth/`, 30 file) | Run final v6 (Submission8) |
 
 ## Berkas pengumpulan akhir
-- `submission_file.csv`
-- `ACTION2026_DataMining_<JudulLaporan>_LemparKakas.PDF` (≤ 15 hal, ≤ 8 MB, + Surat Orisinalitas bermeterai + Turnitin)
-- `ACTION2026_DataMining_LemparKakas.zip`, berisi notebook **yang sudah Restart & Run-All** (rename menjadi `ACTION2026_DataMining_LemparKakas.ipynb`) + isi `output_dir` dari run final
+- `submission_file.csv` (dari run final v6, bukan dari run lain)
+- `ACTION2026_DataMining_<JudulLaporan>_LemparKakas.PDF` (≤ 15 hal, ≤ 8 MB) + Surat Orisinalitas bermeterai + Turnitin
+- `ACTION2026_DataMining_LemparKakas.zip` (≤ 100 MB)
