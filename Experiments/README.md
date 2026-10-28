@@ -108,6 +108,51 @@ Ditanyakan ke panitia (QnA no. 8): tidak diperbolehkan. Sel `Abu-Abu/cell_9_8_ps
 
 Bila salah satu lolos → run final ulang Rabu dengan perubahan tersebut. Bila tidak → run final v6 tetap menjadi final, dan hasilnya tetap ditulis di laporan.
 
-| Hasil | Refit | ASL |
+### Hasil E37 (27 Okt)
+Catatan: notebook ini seharusnya resume dari cache 10 run, tetapi `RESUME_ZIP_ID` gagal sehingga **semua 10 run dilatih ulang dari nol**. Perbandingan tetap adil karena pembanding (BCE / 5-fold) berasal dari notebook yang sama.
+
+**ASL → DITOLAK**
+| Konfigurasi | CV | Nested | Fold membaik |
+|---|---|---|---|
+| XLM-R-large s42 (BCE) | 0.93051 | 0.92331 | |
+| XLM-R-large s42 (ASL) | 0.92370 (−0,0068) | 0.91697 (−0,0063) | 1/5 |
+| L1 (BCE semua) | 0.93549 | 0.93034 | |
+| L1, s42 diganti ASL | 0.93455 | 0.92987 | |
+
+Interpretasi: metrik menghitung F1 kelas 0 **dan** kelas 1. ASL (γ− = 4) sengaja meredam kontribusi contoh negatif, sehingga kemampuan mengenali "tidak relevan" melemah. BCE + label smoothing + threshold per label lebih cocok untuk metrik ini.
+
+**Refit → DIPAKAI (notebook v7)**
+| Varian (notebook yang sama) | Sel berbeda vs 5-fold | LB |
 |---|---|---|
-| (isi Selasa pagi) | | |
+| L1_fold (5-fold) | – | 0.93019 |
+| FULL50 | 0,19% | – |
+| FULL100 (refit saja) | 0,37% | **0.93245 (+0,0023)** |
+
+Persentase prediksi positif per label hampir identik antara 5-fold dan refit (kalibrasi aman). Variasi LB antar tiga run L1 5-fold independen hanya ± 0,0005 (0.93074 / 0.93052 / 0.93019), sehingga kenaikan +0,0023 ≈ 4× variasi antar-run. Aturan awal (≥ +0,002) membandingkan dengan v6 (beda run, +0,0019); pembanding yang tepat adalah pasangan 5-fold dari notebook yang sama, dengan ambang yang sama.
+
+## E39: Run final v7 (27 Okt) → `Result/Submission11/`
+v6 + section 9.2 Full-Data Refit (kode = `cells/cell_v7_9_2_full_refit.py`). Notebook diuji end-to-end (data sintetis + model mini) sebelum run.
+
+| Replikasi L1 5-fold (independen) | CV | Nested | LB |
+|---|---|---|---|
+| Eksperimen resume (E34) | 0.93476 | 0.92843 | 0.93074 |
+| v6 (E36) | 0.93477 | 0.92774 | 0.93052 |
+| Notebook refit/ASL (E37) | 0.93549 | 0.93034 | 0.93019 |
+| **v7 (E39)** | 0.93418 | 0.92572 | 0.93029 |
+
+Rentang antar-run: CV ± 0,0007, nested ± 0,0023, LB ± 0,0003. v7 refit mengubah 0,34% sel (vs 0,37% di E37).
+
+**Replikasi efek refit di LB:** E37 0.93019 → 0.93245 (+0,0023); v7 0.93029 → **0.93202** (+0,0017). Dua run independen, keduanya positif (rata-rata ± +0,002).
+
+## E40: IndoBERT-large-p2 sebagai backbone ketiga → TIDAK LOLOS (eksperimen terakhir)
+Resume dari cache v7 + 1 seed `indobenchmark/indobert-large-p2` (`cells/cell_9_11_p2.py`). Bobot rata per backbone (TF-IDF 0,2 + 0,8 dibagi rata ke tiap backbone), tanpa pencarian bobot. Aturan ditetapkan sebelum hasil: nested ≥ +0,003 **dan** membaik di ≥ 4/5 fold.
+
+| Konfigurasi | CV | Nested | Std fold |
+|---|---|---|---|
+| IndoBERT-large-p1 s42 (tunggal) | 0.92290 | 0.91594 | 0.0199 |
+| IndoBERT-large-p2 s42 (tunggal) | 0.92705 | 0.92360 | 0.0160 |
+| L1 (p1 + XLM-R-large) | 0.93418 | 0.92572 | 0.0120 |
+| L1 + p2 (rata per backbone) | 0.93404 | 0.92830 | 0.0136 |
+| L1 + p2 (rata per run) | 0.93480 | 0.92900 | 0.0125 |
+
+Nested +0,0026, membaik 2/5 fold → tidak lolos. p2 lebih kuat dari p1 sebagai model tunggal, tetapi tambahannya di ensemble kecil (informasi tumpang tindih; ensemble jenuh). L1 di notebook ini = 0.93418, identik dengan v7 (resume dari cache berjalan benar). **v7 tetap final.**

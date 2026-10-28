@@ -25,6 +25,9 @@
 | **Submission5 (S6, v5 run ulang 26 Okt)**: 8 run, epoch tetap, kamus daerah | **0.93137** (nested 0.92060) | **LB 0.92835**; S4 run yang sama LB 0.92854 (E29) |
 | Post-smoothing di atas ensemble 8 / 10 run (E31) | 0.9188–0.9204 / 0.9196–0.9230 (nested) | **Ditolak**: baseline 0.9206 / 0.9245 lebih tinggi |
 | **Submission7 (L1)**: TF-IDF 0.2 + rata 6 run large (IndoBERT-large 3 seed + XLM-R-large 3 seed), tanpa pencarian bobot (E34) | **0.93476** (nested **0.92843**) | **LB 0.93074** (rank ± 30 per 26 Okt; LB sudah jauh naik sejak 14 Okt). Dipilih sebagai konfigurasi final (notebook v6) |
+| Submission8 (v6, L1 5-fold) | 0.93477 (nested 0.92774) | LB 0.93052 |
+| Submission9 (refit FULL100 vs L1_fold, run yang sama) | L1 0.93549 (nested 0.93034) | **LB 0.93245** vs 0.93019 (+0,0023) → refit dipakai |
+| **Submission11 (v7 FINAL: L1 + full-data refit)** | 0.93418 (nested 0.92572) | **LB refit 0.93202**, 5-fold 0.93029 |
 
 **Leaderboard publik setelah Submission1 (12 Okt):**
 
@@ -278,8 +281,11 @@ Dari analisis level-postingan pada OOF TF-IDF, **38 dari 105 postingan** memilik
 | E33 | 26 Okt | **Ablasi** (`cell_9_6`, resume 8 run): backbone (aturan S5) & tahap cleaning (TF-IDF) | Tanpa IndoBERT-large −0,0017, tanpa XLM-R-large −0,0009, tanpa model base ± 0,0004, tanpa TF-IDF −0,0006. Cleaning (TF-IDF): minimal 0.7714 → + normalisasi tahap 1 **0.8444 (+0,073)** → + Caesar 0.8427 → + slang 0.8409 → + daerah 0.8416 | Model base tidak diperlukan. Decoder & slang tidak membantu TF-IDF (manfaatnya untuk transformer, belum diukur) |
 | E34 | 26 Okt | **Kandidat bobot tetap** (`cell_9_7`, cache 10 run) → `Result/Submission7/` | **L1 (TF-IDF 0.2 + rata 6 run large): CV 0.93476, nested 0.92843, std 0.0121, LB 0.93074** (entri 7, terbaik). L2 0.93479 / 0.92843 · S5_10 0.93333 / 0.92740 · L3 0.93427 / 0.92736 · G 0.93150 / 0.92507 · S5_8 0.93213 / 0.92391 | **L1 = konfigurasi final** (v6): nested & LB tertinggi, lebih sederhana, run lebih cepat |
 | E35 | 26 Okt | **Pseudo-labeling**: sel disiapkan (`Abu-Abu/cell_9_8_pseudo_label.py`), ditanyakan ke panitia | QnA no. 8: **dilarang** | Tidak pernah dijalankan |
-| E36 | 26 Okt | **Notebook v6 (final)**: `transformer_runs` = IndoBERT-large ×3 + XLM-R-large ×3, `final_candidate = "S5"` (= L1), sel 0 mount Drive, sel 10.3 backup output & 10.4 salin `.pth` ke Drive (dilewati otomatis di luar Colab) | Run final dimulai 26 Okt malam (A100, ± 2 jam 35 menit) → `Result/Submission8/` | Isi hasilnya di baris ini |
-| E37 | 26–27 Okt | **Refit 100% train** (`cell_9_9`) dan **Asymmetric Loss** (`cell_9_10`, γ− 4, γ+ 0, clip 0,05; diverifikasi = BCE saat γ = clip = 0) | (menunggu) | Aturan keputusan di `Experiments/README.md` |
+| E36 | 27 Okt | **Notebook v6**: `transformer_runs` = IndoBERT-large ×3 + XLM-R-large ×3, `final_candidate = "S5"` (= L1), sel 0 mount Drive, sel 10.3 backup & 10.4 salin `.pth` ke Drive → `Result/Submission8/` | **S5 CV 0.93477, nested 0.92774**; S4 0.9354 / 0.92932; S6 0.93472 / 0.92857. **LB 0.93052** (entri 8). Sel 10.3 masih menulis ke folder lama `ACTION2026_final_backup` | Reproduksi L1 terkonfirmasi (vs E34: CV +0,00001) |
+| E37 | 26–27 Okt | **Refit 100% train** (`cell_9_9`) dan **Asymmetric Loss** (`cell_9_10`, γ− 4, γ+ 0, clip 0,05; diverifikasi = BCE saat γ = clip = 0). `RESUME_ZIP_ID` gagal → 10 run dilatih ulang penuh (replikasi L1 ketiga: CV 0.93549, nested 0.93034) → `Result/Submission9/` | **ASL**: model tunggal 0.92370 vs BCE 0.93051 (−0,0068), nested −0,0063, membaik 1/5 fold. **Refit**: FULL100 mengubah 0,37% sel, kalibrasi stabil; **LB FULL100 0.93245 vs L1_fold 0.93019 (+0,0023)** (entri 9–10) | ASL **ditolak**. Refit **dipakai** (≥ ambang +0,002 vs pasangan 5-fold dari run yang sama; variasi LB antar-run 5-fold hanya ± 0,0005) |
+| E38 | 27 Okt | **Notebook v7 (final)**: v6 + section 9.2 Full-Data Refit (`submission_file.csv` = FULL100, threshold dari OOF S5; `submission_S5.csv` = 5-fold), 10.2 menyimpan `test_prob_fold.npy` dan `final_submission`, backup ke `ACTION2026_v7_backup`. Diuji end-to-end (39 sel, data sintetis + model mini): `submission_file` = prediksi refit, 36 `.pth`, zip light tanpa `.pth` | Lolos | Siap run |
+| E39 | 27 Okt | **Run final v7** (Colab A100, ± 3 jam 20 menit) → `Result/Submission11/` | **S5 CV 0.93418, nested 0.92572**, per fold 0.914 / 0.939 / 0.917 / 0.943 / 0.938; S4 0.9345; S6 0.93389. Refit mengubah 0,34% sel; baris tanpa label 4,5% → 4,9%. **LB: refit 0.93202, 5-fold 0.93029** (refit +0,0017; replikasi kedua) | **Notebook final yang dikumpulkan.** Select Kaggle: refit + 5-fold v7 |
+| E40 | 27 Okt | **Eksperimen terakhir: IndoBERT-large-p2 sebagai backbone ketiga** (`cell_9_11_p2`, resume dari cache v7 + 1 seed p2; bobot rata per backbone, tanpa pencarian bobot). Aturan ditetapkan sebelum hasil: nested ≥ +0,003 dan membaik ≥ 4/5 fold | p2 tunggal 0.9271 / nested 0.9236 (vs p1 s42 0.9229 / 0.9159). L1 0.93418 / 0.92572 → L1 + p2 0.93404 / 0.92830 (nested +0,0026, membaik 2/5 fold) | **Tidak lolos.** p2 kuat sendirian, tetapi informasinya tumpang tindih dengan ensemble (ensemble jenuh). v7 tetap final; eksperimen ditutup |
 
 ---
 
@@ -381,6 +387,8 @@ Dari analisis level-postingan pada OOF TF-IDF, **38 dari 105 postingan** memilik
 4. **Post-context tidak membantu model kuat** (E31) dan **pseudo-label dilarang** (E35).
 
 **Keputusan:** konfigurasi final = **L1** (notebook v6). Eksperimen tersisa hanya E37 (refit & ASL) dengan aturan ketat. Setelah itu fokus ke Technical Report (40%).
+
+**Pembaruan 27 Okt (E36–E39):** ASL ditolak; full-data refit lolos (+0,0023 LB vs pasangan 5-fold dari run yang sama). Konfigurasi final = **L1 + full-data refit (notebook v7)**, run final selesai 27 Okt malam. Empat replikasi L1 5-fold independen: CV 0.93418–0.93549, nested 0.92572–0.93034, LB 0.93019–0.93074. **Eksperimen ditutup**; sisa waktu untuk laporan dan berkas.
 
 **Alokasi submit:** Selasa = run final v6 + 2 varian E37; Rabu = run final ulang bila E37 lolos; Kamis = 1–2 slot cadangan untuk verifikasi file yang dikumpulkan. **Aturan:** CV/nested untuk memilih, LB hanya untuk konfirmasi (noise LB ± 0,002–0,003 karena public LB hanya sebagian dari 161 postingan).
 
